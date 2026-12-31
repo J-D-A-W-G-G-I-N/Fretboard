@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fretboard notes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#e8ae4a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fretboard">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light;--bg:#e8ae4a;--ink:#1c1410;--guard:#1c1410;--pearl:#fbf3e0;--ok:#1f9d5b;--no:#d5301f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overscroll-behavior:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 ui-rounded,"SF Pro Rounded",system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 12px calc(8px + env(safe-area-inset-bottom))}
+button,select{font:inherit;font-weight:700;color:inherit;border:0;border-radius:12px;min-height:44px;touch-action:manipulation;cursor:pointer}
+:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+[hidden]{display:none!important}
+.row{display:flex;gap:6px}.row>*{flex:1}
+nav{display:flex;gap:4px;background:var(--guard);border-radius:16px;padding:4px}
+nav button{flex:1;background:none;color:var(--pearl)}
+nav button[aria-pressed=true]{background:var(--pearl);color:var(--ink)}
+#say{min-height:64px;display:flex;flex-direction:column;justify-content:center;text-align:center}
+#big{font-size:26px;font-weight:800;line-height:1.15}
+#small{font-size:15px;min-height:20px}
+#neckbox{flex:1;overflow-y:auto;display:flex;flex-direction:column;border-radius:14px}
+#heads,.fr{display:grid;grid-template-columns:24px repeat(6,1fr)}
+#heads{font-size:13px;font-weight:700;text-align:center;padding-bottom:3px}
+#neck{flex:1;display:flex;flex-direction:column}
+.fr{flex:1 0 34px;position:relative}
+.fr>i{font-style:normal;font-size:13px;font-weight:700;align-self:center}
+.fr::before{content:"";position:absolute;inset:0 0 0 24px;background:linear-gradient(90deg,#3b2118,#57331f 50%,#3b2118);border-bottom:3px solid #c9c4b8}
+.fr.open::before{background:#c98c33;border-bottom:7px solid var(--pearl);border-radius:14px 14px 0 0}
+.fr:last-child::before{border-radius:0 0 14px 14px}
+.in::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#e9e0cc;opacity:.75;left:calc(50% + 12px);top:50%;transform:translate(-50%,-50%)}
+.in.two::after{left:calc(24px + (100% - 24px)/3);box-shadow:calc((min(100vw,560px) - 48px)/3) 0 #e9e0cc}
+.c{background:none;border-radius:0;min-height:0;padding:0;position:relative;z-index:1;display:grid;place-items:center;font-size:15px}
+.c::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:var(--w);transform:translateX(-50%);background:linear-gradient(90deg,#f3ead2,#a89672)}
+.c.ring::before{animation:ring .35s linear}
+@keyframes ring{25%{transform:translateX(calc(-50% - 2px))}50%{transform:translateX(calc(-50% + 2px))}75%{transform:translateX(calc(-50% - 1px))}}
+.c b{position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pearl);color:var(--ink);box-shadow:0 2px 0 #0007;visibility:hidden}
+.c.on b{visibility:visible}
+.c.hit b{background:#ffd23f}.c.ok b{background:var(--ok);color:#fff}.c.no b{background:var(--no);color:#fff}
+.c.sharp b{font-size:11px;background:#8d8478;color:#fff}
+.c.pulse b{background:#ffd23f;animation:p 1s infinite alternate}@keyframes p{to{transform:scale(1.18)}}
+.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.keys button{background:var(--guard);color:var(--pearl);font-size:20px;min-height:50px;padding:0}
+.keys button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.keys button.no{background:var(--no);opacity:.6}.keys button.ok{background:var(--ok)}
+.seg{display:flex;background:#0002;border-radius:12px}.seg button{flex:1;background:none;padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--guard);color:var(--pearl)}
+.pill{background:var(--pearl);padding:0 10px}
+select{width:100%;background:var(--pearl);padding:0 10px;font-size:16px}
+#foot{display:flex;flex-direction:column;gap:6px}
+#bar{height:8px;background:#0003;border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--guard)}
+dialog{border:0;border-radius:20px;background:var(--pearl);color:var(--ink);width:min(92vw,420px);padding:18px}
+dialog::backdrop{background:#000a}
+dialog h2{margin:0 0 8px;font-size:22px}dialog p{margin:12px 0 6px;font-weight:700}
+dialog .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+dialog .grid button{background:#0001}dialog .grid button[aria-pressed=true]{background:var(--guard);color:var(--pearl)}
+dialog .wide{width:100%;margin-top:14px;background:var(--guard);color:var(--pearl)}
+dialog .plain{width:100%;margin-top:6px;background:none;color:var(--no)}
+#off{font-weight:400;font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="app">
+ <nav id="tabs"><button data-m="explore">Explore</button><button data-m="quiz">Quiz</button><button data-m="tunes">Tunes</button><button id="gear">Set up</button></nav>
+ <div id="say" aria-live="polite"><div id="big"></div><div id="small"></div></div>
+ <div id="neckbox"><div id="heads"></div><div id="neck"></div></div>
+ <div id="foot">
+  <div id="bar"><i></i></div>
+  <div id="keys" class="keys"></div>
+  <div id="qz" class="row"><div class="seg" id="qtype" style="flex:2"><button data-v="name">Name it</button><button data-v="find">Find it</button></div><button class="pill" id="show">Show me</button></div>
+  <div id="tn">
+   <div class="row"><select id="tune" aria-label="Tune"></select><select id="where" aria-label="Where on the neck"><option value="first">Frets 0 to 3</option><option value="1">Along the A string</option><option value="4">Along the B string</option></select></div>
+   <div class="row" style="margin-top:6px"><div class="seg" id="guide" style="flex:2"><button data-v="light">Light up</button><button data-v="names">Names only</button></div><button class="pill" id="listen">Listen</button><button class="pill" id="again">Restart</button></div>
+  </div>
+ </div>
+</main>
+<dialog id="dlg"><h2>Set up</h2>
+ <p>Strings in the quiz</p><div class="grid" id="strs"></div>
+ <p>Frets to practise</p><div class="grid" id="frs"><button data-v="5">0 to 5</button><button data-v="12">0 to 12</button></div>
+ <p>Guitar</p><div class="grid" id="hand"><button data-v="r">Right-handed</button><button data-v="l">Left-handed</button></div>
+ <p id="off">Checking offline copy…</p>
+ <button class="wide" id="done">Done</button><button class="plain" id="reset">Reset quiz progress</button>
+</dialog>
+<script>
+{
+const $=i=>document.getElementById(i),L='CDEFGAB',OPEN=[40,45,50,55,59,64],SN=['low E','A','D','G','B','high E'];
+const NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const midi=(s,f)=>OPEN[s]+f,name=(s,f)=>NAMES[midi(s,f)%12],nat=(s,f)=>name(s,f).length===1;
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+// Saved settings and progress
+const S={mode:'explore',strs:[0,1],frets:5,hand:'r',q:'name',guide:'light',where:'first',tune:0,p:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('fretboard-v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('fretboard-v1',JSON.stringify(S))}catch(e){}};
+
+// Sound: plucked string made on the phone (Karplus-Strong), nothing downloaded
+let ac;const bufs={};
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+function pluckBuf(m){
+ if(bufs[m])return bufs[m];
+ const r=ac.sampleRate,f=440*2**((m-69)/12),P=r/f-.5,N=Math.floor(P),fr=P-N,n=Math.floor(r*2.2),b=ac.createBuffer(1,n,r),d=b.getChannelData(0);
+ let lp=0;const ex=new Float32Array(N+2);
+ for(let i=0;i<ex.length;i++){lp+=.55*((Math.random()*2-1)-lp);ex[i]=lp}
+ let mean=0;for(const v of ex)mean+=v/ex.length;
+ const k=.997;let pk=0;
+ const at=i=>i<0?0:d[i],del=i=>at(i-N)*(1-fr)+at(i-N-1)*fr;
+ for(let i=0;i<n;i++){d[i]=i<N+2?ex[i]-mean:k*.5*(del(i)+del(i-1));pk=Math.max(pk,Math.abs(d[i]))}
+ for(let i=0;i<n;i++)d[i]*=.8/pk*Math.min(1,(n-i)/(r*.3));
+ return bufs[m]=b}
+async function pluck(m){
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')await ac.resume();
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=pluckBuf(m);g.gain.value=.8;s.connect(g).connect(ac.destination);s.start()}catch(e){}}
+
+// Neck
+let cells={},range=5;
+const cell=(s,f)=>cells[s+'-'+f];
+function draw(){
+ range=S.mode==='tunes'?(S.where==='first'?5:12):S.frets;
+ const ord=S.hand==='l'?[5,4,3,2,1,0]:[0,1,2,3,4,5];
+ $('heads').innerHTML='<span></span>'+ord.map(s=>`<span>${cap(SN[s])}</span>`).join('');
+ let h='';for(let f=0;f<=range;f++)h+=`<div class="fr ${f?'':'open'} ${[3,5,7,9].includes(f)?'in':f===12?'in two':''}"><i>${f}</i>${ord.map(s=>`<button class="c" data-k="${s}-${f}" style="--w:${5-s*.7}px" aria-label="${cap(SN[s])} string, fret ${f}"><b></b></button>`).join('')}</div>`;
+ $('neck').innerHTML=h;cells={};document.querySelectorAll('.c').forEach(c=>cells[c.dataset.k]=c)}
+const mark=(s,f,cls,t)=>{const c=cell(s,f);if(!c)return;c.className='c on '+cls;c.firstChild.textContent=t};
+const wipe=()=>Object.values(cells).forEach(c=>{c.className='c';c.firstChild.textContent=''});
+const ring=(s,f)=>{const c=cell(s,f);if(!c)return;c.classList.remove('ring');void c.offsetWidth;c.classList.add('ring')};
+const say=(a,b='')=>{$('big').textContent=a;$('small').textContent=b};
+let timer;const later=(fn,ms)=>{clearTimeout(timer);timer=setTimeout(fn,ms)};
+
+// Explore
+let letter=null;
+function explore(){wipe();if(letter)for(const k in cells){const[s,f]=k.split('-').map(Number);if(name(s,f)===letter)mark(s,f,'',letter)}
+ [...$('keys').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===letter));
+ letter?say('Every '+letter,'Tap them to hear each one'):say('Tap any fret','Or tap a letter to see everywhere it lives')}
+function exTap(s,f){explore();const n=name(s,f);
+ if(nat(s,f)){mark(s,f,'hit',n);say(n,`${cap(SN[s])} string, ${f?'fret '+f:'open'}`)}
+ else{mark(s,f,'sharp',n);say(`Between ${name(s,f-1)} and ${name(s,f+1)}`,'Not a natural note, so skip it for now')}}
+
+// Quiz
+let q=null,last='',tries=0,busy=false;
+const pool=()=>{const a=[];for(const s of S.strs)for(let f=0;f<=S.frets;f++)if(nat(s,f))a.push(s+'-'+f);return a};
+const rec=k=>S.p[k]||(S.p[k]={w:2,r:0});
+function progress(){const a=pool(),n=a.filter(k=>S.p[k]&&S.p[k].r>=3).length;$('bar').firstChild.style.width=100*n/a.length+'%';return`${n} of ${a.length} spots learned`}
+function ask(){clearTimeout(timer);busy=false;tries=0;wipe();
+ const a=pool().filter(k=>k!==last),t=a.reduce((x,k)=>x+rec(k).w,0);let r=Math.random()*t;q=a.find(k=>(r-=rec(k).w)<0)||a[0];last=q;
+ [...$('keys').children].forEach(b=>{b.className='';b.removeAttribute('aria-pressed')});
+ const[s,f]=q.split('-').map(Number);
+ if(S.q==='name'){mark(s,f,'hit','?');cell(s,f).scrollIntoView({block:'nearest'});say('What note is this?',progress())}
+ else say(`Find ${name(s,f)} on the ${SN[s]} string`,progress())}
+function result(ok){const p=rec(q);if(!tries){if(ok){p.r++;p.w=Math.max(.5,p.w*.6)}else{p.r=0;p.w=Math.min(10,p.w*2+1)}}
+ if(!ok)tries++;save()}
+function win(s,f){const first=!tries;result(true);busy=true;mark(s,f,'ok',name(s,f));say(first?`Yes, ${name(s,f)}`:`That's it, ${name(s,f)}`,progress());later(ask,1000)}
+function reveal(){const[s,f]=q.split('-').map(Number);mark(s,f,'pulse',name(s,f));cell(s,f).scrollIntoView({block:'nearest'});pluck(midi(s,f));say(`${name(s,f)} is ${f?'fret '+f:'open'} on the ${SN[s]} string`,S.q==='name'?'Tap its letter to carry on':'Tap it to carry on')}
+function qName(b){if(busy)return;const[s,f]=q.split('-').map(Number);
+ if(b.textContent===name(s,f)){pluck(midi(s,f));b.className='ok';win(s,f)}
+ else{result(false);b.className='no';tries>1?reveal():say(`Not ${b.textContent}`,'Have another go')}}
+function qFind(s,f){if(busy)return;const[a,b]=q.split('-').map(Number),want=name(a,b);
+ if(s===a&&name(s,f)===want){q=s+'-'+f;return win(s,f)}
+ result(false);wipe();mark(s,f,'no',name(s,f));
+ if(tries>1)return reveal();
+ say(s!==a?`Look on the ${SN[a]} string`:`That one is ${name(s,f)}`,`Find ${want} on the ${SN[a]} string`)}
+
+// Tunes (all public domain), letter then beats
+const T=[['Ode to Joy','E1 E1 F1 G1 G1 F1 E1 D1 C1 C1 D1 E1 E1.5 D.5 D2 E1 E1 F1 G1 G1 F1 E1 D1 C1 C1 D1 E1 D1.5 C.5 C2'],
+['Mary Had a Little Lamb','E1 D1 C1 D1 E1 E1 E2 D1 D1 D2 E1 G1 G2 E1 D1 C1 D1 E1 E1 E1 E1 D1 D1 E1 D1 C4'],
+['Twinkle Twinkle','C1 C1 G1 G1 A1 A1 G2 F1 F1 E1 E1 D1 D1 C2 G1 G1 F1 F1 E1 E1 D2 G1 G1 F1 F1 E1 E1 D2 C1 C1 G1 G1 A1 A1 G2 F1 F1 E1 E1 D1 D1 C2'],
+['When the Saints','C1 E1 F1 G5 C1 E1 F1 G5 C1 E1 F1 G2 E2 C2 E2 D5 E1 E1 D1 C3 C1 E2 G1 G1 G1 F5 E1 F1 G2 E2 C2 D2 C4'],
+['Jingle Bells','E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4']];
+const WH={first:{C:[1,3],D:[2,0],E:[2,2],F:[2,3],G:[3,0],A:[3,2]},1:{C:[1,3],D:[1,5],E:[1,7],F:[1,8],G:[1,10],A:[1,12]},4:{C:[4,1],D:[4,3],E:[4,5],F:[4,6],G:[4,8],A:[4,10]}};
+let seq=[],pos=0,playing=false,miss=0;
+function load(){stop();seq=T[S.tune][1].split(' ').map(x=>({n:x[0],b:+x.slice(1),at:WH[S.where][x[0]]}));pos=0;miss=0;step()}
+function stop(){playing=false;clearTimeout(timer);$('listen').textContent='Listen'}
+function step(){wipe();$('bar').firstChild.style.width=100*pos/seq.length+'%';
+ if(pos>=seq.length){say('You played it','Tap Listen to hear it in time, or Restart');return}
+ const{n,at:[s,f]}=seq[pos],next=seq.slice(pos+1,pos+6).map(x=>x.n).join(' ');
+ if(S.guide==='light'||miss>1){mark(s,f,'pulse',n);cell(s,f).scrollIntoView({block:'nearest'})}
+ say(`${n} on the ${SN[s]} string`,next?'Next: '+next:'Last note')}
+function tTap(s,f){if(playing)stop(),pos=0,step();if(pos>=seq.length)return;
+ const{n,at:[a,b]}=seq[pos];
+ if(s===a&&f===b){pos++;miss=0;step();if(pos<seq.length){const x=seq[pos].at;if(x[0]!==s||x[1]!==f)mark(s,f,'ok',n)}return}
+ miss++;step();if(s!==a||f!==b)mark(s,f,'no',name(s,f));$('small').textContent=name(s,f)===n?`That is a ${n} too, but not this one`:`That one is ${name(s,f)}`}
+function listen(){if(playing){stop();pos=0;return step()}playing=true;pos=0;$('listen').textContent='Stop';
+ const go=()=>{if(!playing)return;wipe();if(pos>=seq.length){stop();pos=0;return later(step,300)}
+  const{n,b,at:[s,f]}=seq[pos++];mark(s,f,'hit',n);cell(s,f).scrollIntoView({block:'nearest'});ring(s,f);pluck(midi(s,f));say(n,T[S.tune][0]);$('bar').firstChild.style.width=100*pos/seq.length+'%';timer=setTimeout(go,b*480)};go()}
+
+// Screens
+const press=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v??b.dataset.m)==String(v)));
+function show(){stop();const m=S.mode;[...$('tabs').children].forEach(b=>b.dataset.m&&b.setAttribute('aria-pressed',b.dataset.m===m));
+ $('keys').hidden=m==='tunes'||(m==='quiz'&&S.q==='find');$('qz').hidden=m!=='quiz';$('tn').hidden=m!=='tunes';$('bar').hidden=m==='explore';
+ [...$('keys').children].forEach(b=>b.className='');
+ press('qtype',S.q);press('guide',S.guide);$('tune').value=S.tune;$('where').value=S.where;
+ draw();m==='explore'?explore():m==='quiz'?ask():load();save()}
+$('keys').innerHTML=[...'ABCDEFG'].map(l=>`<button>${l}</button>`).join('');
+$('tune').innerHTML=T.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
+$('strs').innerHTML=SN.map((s,i)=>`<button data-s="${i}">${cap(s)}</button>`).join('');
+$('tabs').onclick=e=>{const m=e.target.dataset.m;if(m){S.mode=m;show()}};
+$('neck').onclick=e=>{const c=e.target.closest('.c');if(!c)return;const[s,f]=c.dataset.k.split('-').map(Number);
+ if(S.mode==='quiz'&&busy)return;pluck(midi(s,f));
+ if(S.mode==='explore')exTap(s,f);else if(S.mode==='tunes')tTap(s,f);else if(S.q==='find')qFind(s,f);ring(s,f)};
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.mode==='quiz')return qName(b);letter=letter===b.textContent?null:b.textContent;explore()};
+$('qtype').onclick=e=>{const v=e.target.dataset.v;if(v){S.q=v;show()}};
+$('show').onclick=()=>{if(!busy){result(false);wipe();reveal()}};
+$('guide').onclick=e=>{const v=e.target.dataset.v;if(v){S.guide=v;press('guide',v);save();stop();miss=0;if(pos>=seq.length)pos=0;step()}};
+$('tune').onchange=e=>{S.tune=+e.target.value;show()};$('where').onchange=e=>{S.where=e.target.value;show()};
+$('listen').onclick=listen;$('again').onclick=load;
+const setup=()=>{[...$('strs').children].forEach(b=>b.setAttribute('aria-pressed',S.strs.includes(+b.dataset.s)));press('frs',S.frets);press('hand',S.hand)};
+let sure=false;const unsure=()=>{sure=false;$('reset').textContent='Reset quiz progress'};
+$('gear').onclick=()=>{stop();setup();unsure();$('dlg').showModal()};
+$('strs').onclick=e=>{const i=e.target.dataset.s;if(i==null)return;const n=+i,a=S.strs.includes(n)?S.strs.filter(x=>x!==n):[...S.strs,n].sort();if(a.length)S.strs=a;setup()};
+$('frs').onclick=e=>{if(e.target.dataset.v)S.frets=+e.target.dataset.v;setup()};$('hand').onclick=e=>{if(e.target.dataset.v)S.hand=e.target.dataset.v;setup()};
+$('reset').onclick=()=>{if(sure){S.p={};unsure();$('reset').textContent='Progress cleared'}else{sure=true;$('reset').textContent='Tap again to clear it'}};
+$('done').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',show);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();pos=0;step()}});
+show();
+// Offline copy
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('off').textContent='Saved for offline use on this device.').catch(()=>$('off').textContent='Offline copy not saved. Reopen while online.');
+else $('off').textContent='Offline copy needs the page to be on a web address starting with https.';
+}
+</script></body></html>
