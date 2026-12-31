@@ -20,17 +20,17 @@ button,select{font:inherit;font-weight:700;color:inherit;border:0;border-radius:
 :focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
 [hidden]{display:none!important}
 .row{display:flex;gap:6px}.row>*{flex:1}
-nav{display:flex;gap:4px;background:var(--guard);border-radius:16px;padding:4px}
-nav button{flex:1 1 auto;background:none;color:var(--pearl);font-size:15px;padding:0 4px;white-space:nowrap}
+nav{display:flex;gap:2px;background:var(--guard);border-radius:16px;padding:4px}
+nav button{flex:1 1 auto;background:none;color:var(--pearl);font-size:clamp(11.5px,3.7vw,15px);padding:0 3px;white-space:nowrap}
 nav button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 #say{min-height:64px;display:flex;flex-direction:column;justify-content:center;text-align:center}
 #big{font-size:26px;font-weight:800;line-height:1.15}
 #small{font-size:15px;min-height:20px}
 #neckbox{flex:1;overflow-y:auto;display:flex;flex-direction:column;border-radius:14px}
 #heads,.fr{display:grid;grid-template-columns:24px repeat(6,1fr)}
-#heads{font-size:13px;font-weight:700;text-align:center;padding-bottom:3px}
+#heads{font-size:13px;font-weight:700;text-align:center;padding-bottom:3px;position:sticky;top:0;z-index:3;background:var(--bg)}
 #neck{flex:1;display:flex;flex-direction:column}
-.fr{flex:1 0 34px;position:relative}
+.fr{flex:1 0 31px;position:relative}
 .fr>i{font-style:normal;font-size:13px;font-weight:700;align-self:center}
 .fr::before{content:"";position:absolute;inset:0 0 0 24px;background:linear-gradient(90deg,#3b2118,#57331f 50%,#3b2118);border-bottom:3px solid #c9c4b8}
 .fr.open::before{background:var(--open);border-bottom:7px solid var(--pearl);border-radius:14px 14px 0 0}
@@ -55,6 +55,8 @@ nav button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--on)}
 .pill{background:var(--guard);color:var(--pearl);padding:0 10px}
 select{width:100%;background:var(--guard);color:var(--pearl);padding:0 10px;font-size:16px}
+.path{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.path button{background:var(--guard);color:var(--pearl);padding:0;font-size:clamp(12px,3.5vw,14px);line-height:1.1}
+.path .lock{opacity:.45}.path .done{background:var(--ok);color:#fff}.path [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--accent)}.path small{display:block;font-size:clamp(11px,3.2vw,13px);font-weight:600}
 #foot{display:flex;flex-direction:column;gap:6px}
 #bar{height:8px;background:var(--sub);border-radius:4px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:var(--accent)}
 dialog{border:0;border-radius:20px;background:var(--panel);color:var(--text);width:min(92vw,420px);max-height:86%;padding:18px 18px 0}
@@ -72,14 +74,16 @@ dialog .plain{width:100%;margin-top:6px;background:none;color:var(--warn)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="app">
- <nav id="tabs"><button data-m="explore">Explore</button><button data-m="all">All notes</button><button data-m="quiz">Quiz</button><button data-m="tunes">Tunes</button><button id="gear">Set up</button></nav>
+ <nav id="tabs"><button data-m="explore">Explore</button><button data-m="all">All notes</button><button data-m="learn">Learn</button><button data-m="quiz">Quiz</button><button data-m="tunes">Tunes</button><button id="gear">Set up</button></nav>
  <div id="say" aria-live="polite"><div id="big"></div><div id="small"></div></div>
  <div id="neckbox"><div id="heads"></div><div id="neck"></div></div>
  <div id="foot">
   <div id="bar"><i></i></div>
   <div id="keys" class="keys"></div>
+  <div class="path" id="path"></div>
   <div class="seg" id="kind"><button data-v="nat">Naturals</button><button data-v="acc">Sharps and flats</button><button data-v="both">Both</button></div>
   <div id="qz" class="row"><div class="seg" id="qtype" style="flex:2"><button data-v="name">Name it</button><button data-v="find">Find it</button></div><button class="pill" id="show">Show me</button></div>
+  <div id="ln" class="row"><div class="seg" id="inp" style="flex:2"><button data-v="tap">Tap</button><button data-v="mic">My guitar</button></div><button class="pill" id="lhear">Hear it</button><button class="pill" id="lgo">Start</button></div>
   <div id="tn">
    <div class="row"><select id="tune" aria-label="Tune"></select><select id="where" aria-label="Where on the neck"><option value="first">Near the nut</option><option value="1">Along the A string</option><option value="4">Along the B string</option></select></div>
    <div class="row" style="margin-top:6px"><div class="seg" id="guide" style="flex:2"><button data-v="light">Light up</button><button data-v="names">Names only</button></div><button class="pill" id="listen">Listen</button><button class="pill" id="again">Restart</button></div>
@@ -95,7 +99,7 @@ dialog .plain{width:100%;margin-top:6px;background:none;color:var(--warn)}
  <p>Frets to practise</p><div class="grid" id="frs"><button data-v="5">0 to 5</button><button data-v="12">0 to 12</button></div>
  <p>Guitar</p><div class="grid" id="hand"><button data-v="r">Right-handed</button><button data-v="l">Left-handed</button></div>
  <p id="off">Checking offline copy…</p>
- <button class="plain" id="reset">Reset quiz progress</button>
+ <button class="plain" id="reset">Reset all progress</button>
  <div id="end"><button class="wide" id="done">Done</button></div>
 </dialog>
 <script>
@@ -107,7 +111,7 @@ const FLAT={'C♯':'D♭','D♯':'E♭','F♯':'G♭','G♯':'A♭','A♯':'B♭
 const full=n=>FLAT[n]?`${n} or ${FLAT[n]}`:n,fits=(s,f,k)=>k==='both'||(k==='nat')===nat(s,f);
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 // Saved settings and progress
-const S={mode:'explore',strs:[0,1],frets:5,hand:'r',q:'name',kind:'nat',all:'both',guide:'light',where:'first',tune:0,p:{},len:'short',over:false,theme:'Charcoal',bg:'#101c33',ac:'#ff8fb1'};
+const S={mode:'explore',strs:[0,1],frets:5,hand:'r',q:'name',kind:'nat',all:'both',guide:'light',where:'first',tune:0,p:{},len:'short',over:false,theme:'Charcoal',bg:'#101c33',ac:'#ff8fb1',L:{},ld:{},ls:{nat:0,acc:0},lk:'nat',inp:'tap'};
 try{Object.assign(S,JSON.parse(localStorage.getItem('fretboard-v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('fretboard-v1',JSON.stringify(S))}catch(e){}};
 
@@ -145,7 +149,7 @@ async function pluck(m){
 let cells={},range=5;
 const cell=(s,f)=>cells[s+'-'+f];
 function draw(){
- range=S.mode==='all'?12:S.mode==='tunes'?(S.where==='first'||T[S.tune][2]?5:12):S.frets;
+ range=S.mode==='all'||S.mode==='learn'?12:S.mode==='tunes'?(S.where==='first'||T[S.tune][2]?5:12):S.frets;
  const ord=S.hand==='l'?[5,4,3,2,1,0]:[0,1,2,3,4,5];
  $('heads').innerHTML='<span></span>'+ord.map(s=>`<span>${cap(SN[s])}</span>`).join('');
  let h='';for(let f=0;f<=range;f++)h+=`<div class="fr ${f?'':'open'} ${[3,5,7,9].includes(f)?'in':f===12?'in two':''}"><i>${f}</i>${ord.map(s=>`<button class="c" data-k="${s}-${f}" style="--w:${5-s*.7}px" aria-label="${cap(SN[s])} string, fret ${f}"><b></b></button>`).join('')}</div>`;
@@ -218,23 +222,99 @@ function listen(){if(playing){stop();pos=0;return step()}playing=true;pos=0;$('l
  const go=()=>{if(!playing)return;wipe();if(pos>=seq.length){stop();pos=0;return later(step,300)}
   const{n,b,at:[s,f]}=seq[pos++];mark(s,f,'hit',n);cell(s,f).scrollIntoView({block:'nearest'});ring(s,f);pluck(midi(s,f));say(full(n),T[S.tune][0]);$('bar').firstChild.style.width=100*pos/seq.length+'%';timer=setTimeout(go,b*480)};go()}
 
+// Learn: one string at a time until it is automatic, then the next one opens
+// Level 0 shows the fret, 1 and 2 are from memory, 3 is learned
+const spots=(s,k=S.lk)=>{const a=[];for(let f=1;f<=12;f++)if(fits(s,f,k))a.push(s+'-'+f);return a};
+const isDone=s=>!!S.ld[S.lk+s],isOpen=s=>s===0||isDone(s)||isDone(s-1)||!!S.ld['open'+S.lk+s];
+let ph='intro',lq=null,lt=0,ln='',lb=false,tr=0,llast='',rev=false,peek=-1;
+const lv=k=>S.L[k]||0,LS=()=>S.ls[S.lk],xy=k=>k.split('-').map(Number);
+const learnt=()=>spots(LS()).filter(k=>lv(k)>=3).length;
+function base(){wipe();for(let s=0;s<6;s++)if(isDone(s)&&(s!==LS()||ph==='done'))for(const k of spots(s)){const[a,f]=xy(k);mark(a,f,'ok',name(a,f))}}
+function path(){$('path').innerHTML=SN.map((n,s)=>`<button data-s="${s}" class="${isDone(s)?'done':isOpen(s)?'':'lock'}" aria-pressed="${s===LS()}">${cap(n)}<small>${isDone(s)?'Learned':isOpen(s)?spots(s).filter(k=>lv(k)>=3).length+' of '+spots(s).length:'Locked'}</small></button>`).join('')}
+function lbar(){$('bar').firstChild.style.width=100*spots(LS()).reduce((x,k)=>x+lv(k),0)/(3*spots(LS()).length)+'%';path()}
+function learn(){clearTimeout(timer);lb=false;lq=null;ph=isDone(LS())?'done':'intro';base();lbar();const s=LS();
+ $('lhear').hidden=false;
+ if(ph==='done'){const nx=s+1;$('lgo').textContent=nx<6?'Next string':'Go again';say(`${cap(SN[s])} string learned`,nx<6?`The ${SN[nx]} string is unlocked`:'That is all six strings')}
+ else{$('lgo').textContent=learnt()||spots(s).some(lv)?'Carry on':'Start';spots(s).forEach(k=>{const[a,f]=xy(k);mark(a,f,'hit',name(a,f))});say(`Learn the ${SN[s]} string`,`${spots(s).length} notes. Look them over, then start`)}}
+function demo(){micOff();if(ph==='play')return;const a=spots(LS());let i=0;base();spots(LS()).forEach(k=>cell(...xy(k)).className='c');
+ const go=()=>{if(i>=a.length)return later(learn,700);const[s,f]=xy(a[i++]);mark(s,f,ph==='done'?'ok':'hit',name(s,f));ring(s,f);pluck(midi(s,f));say(full(name(s,f)),`${cap(SN[s])} string, fret ${f}`);timer=setTimeout(go,650)};clearTimeout(timer);go()}
+async function begin(){clearTimeout(timer);if(S.inp==='mic'&&!await micOn())return;if(S.mode!=='learn')return micOff();ph='play';llast='';$('lhear').hidden=true;$('lgo').textContent='Show me';lask()}
+function lask(){clearTimeout(timer);lb=false;tr=0;base();const s=LS(),un=spots(s).filter(k=>lv(k)<3);
+ if(!un.length){S.ld[S.lk+s]=1;save();micOff();return learn()}
+ const cand=un.slice(0,3).filter(k=>k!==llast),old=[];for(let i=0;i<6;i++)if(isDone(i)||i===s)old.push(...spots(i).filter(k=>k!==llast&&lv(k)>=3));
+ rev=!cand.length||(old.length>0&&Math.random()<.2);const from=rev?old:cand;lq=from[Math.floor(Math.random()*from.length)];llast=lq;
+ const[a,f]=xy(lq);if(rev&&a!==s){spots(a).forEach(k=>cell(...xy(k)).className='c')}
+ ln=name(a,f);if(FLAT[ln]&&Math.random()<.5)ln=FLAT[ln];lt=Date.now();lbar();
+ const guided=lv(lq)===0;if(guided){mark(a,f,'pulse',name(a,f));cell(a,f).scrollIntoView({block:'nearest'})}
+ say(`${S.inp==='mic'?'Play':'Find'} ${ln}`,`${cap(SN[a])} string${guided?', fret '+f:', from memory'}`)}
+const own=()=>xy(lq)[0]===LS();
+function lwin(){lb=true;const[a,f]=xy(lq),l=lv(lq),slow=Date.now()-lt>(S.inp==='mic'?8000:5000);let t='';
+ if(!tr&&own()&&l<3){if(l===2&&slow)t='Right. Once more, a bit quicker';else{S.L[lq]=l+1;if(l===2)t=`${full(name(a,f))} is learned`}save()}
+ mark(a,f,'ok',name(a,f));ring(a,f);say(`Yes, ${full(name(a,f))}`,t);lbar();later(lask,t?1100:750)}
+function lmiss(txt){tr++;if(own()){S.L[lq]=Math.max(0,lv(lq)-1);save();lbar()}
+ if(tr>1)return lreveal();say(`${S.inp==='mic'?'Play':'Find'} ${ln}`,`${txt}. Try again on the ${SN[xy(lq)[0]]} string`)}
+function lreveal(){const[a,f]=xy(lq);tr=Math.max(tr,1);if(own()){S.L[lq]=0;save();lbar()}mark(a,f,'pulse',name(a,f));cell(a,f).scrollIntoView({block:'nearest'});say(`${full(name(a,f))} is fret ${f}`,`On the ${SN[a]} string. ${S.inp==='mic'?'Play':'Tap'} it to carry on`)}
+function lTap(s,f){if(ph!=='play'){return say(full(name(s,f)),`${cap(SN[s])} string, ${f?'fret '+f:'open'}`)}
+ if(lb)return;if(S.inp==='mic'){$('small').textContent='Play it on your guitar, or switch to Tap';return}
+ const[a,b]=xy(lq);if(s===a&&f===b)return lwin();
+ if(s===a&&name(s,f)===name(a,b)){$('small').textContent='That is the open string. Find the other one';return}
+ lmiss(`That was ${full(name(s,f))}`);if(tr<2)mark(s,f,'no',name(s,f))}
+
+// Listening to a real guitar. Sound is measured on the phone and never recorded or sent.
+let mic=null,tick,an,abuf,cur=null,cnt=0,held=null,pr=0,quiet=0;
+function pitch(x,sr){ // normalised autocorrelation at half rate
+ const n=x.length>>1,y=new Float32Array(n);let mean=0;for(let i=0;i<n;i++){y[i]=(x[2*i]+x[2*i+1])/2;mean+=y[i]/n}
+ let e=0;for(let i=0;i<n;i++){y[i]-=mean;e+=y[i]*y[i]}const rms=Math.sqrt(e/n),R=sr/2,hi=Math.min(Math.ceil(R/72),n>>1),W=n-hi-1,d=new Float32Array(hi+1);
+ if(rms<.003)return{rms};
+ let e0=0,e1=0;for(let i=0;i<W;i++)e0+=y[i]*y[i];e1=e0;
+ for(let t=0;t<=hi;t++){let s=0;for(let i=0;i<W;i++)s+=y[i]*y[i+t];d[t]=2*s/(e0+e1+1e-12);e1+=y[t+W]*y[t+W]-y[t]*y[t]}
+ let t=1;while(t<hi&&d[t]>0)t++;const pk=[];let top=0;for(;t<hi;t++)if(d[t]>0&&d[t]>=d[t-1]&&d[t]>d[t+1]){pk.push(t);top=Math.max(top,d[t])}
+ if(top<.8)return{rms};const c=pk.find(i=>d[i]>=top*.92),A=d[c-1],B=d[c],C=d[c+1],f=R/(c+(A-C)/(2*(A-2*B+C)));
+ if(f>760)return{rms};const m=69+12*Math.log2(f/440);return{rms,m:Math.round(m),cents:Math.round(100*(m-Math.round(m)))}}
+const session=t=>{try{if(navigator.audioSession)navigator.audioSession.type=t}catch(e){}};
+async function micOn(){if(mic)return true;say('Allow the microphone','So the app can hear your guitar');
+ try{if(!navigator.mediaDevices)throw 0;session('play-and-record');ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  if(ac.state!=='running')await ac.resume();const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=4096;abuf=new Float32Array(4096);src.connect(an);
+  mic={st,src};cur=held=null;cnt=0;tick=setInterval(hear,50);return true}
+ catch(e){session('playback');say('No microphone','Allow it for this page in your iPhone settings, or use Tap');return false}}
+function micOff(){if(!mic)return;clearInterval(tick);mic.src.disconnect();mic.st.getTracks().forEach(t=>t.stop());mic=null;session('playback')}
+function hear(){an.getFloatTimeDomainData(abuf);const p=pitch(abuf,ac.sampleRate);
+ if(p.rms>pr*1.8&&p.rms>.006){held=null;cnt=0}pr=p.rms;
+ if(p.m==null){cnt=0;if(++quiet>3)held=null;return}quiet=0;
+ if(Math.abs(p.cents)>42){cnt=0;return}
+ if(p.m===cur)cnt++;else{cur=p.m;cnt=1}
+ if(cnt!==4||p.m===held)return;held=p.m;if(ph!=='play'||lb||!lq)return;
+ const[a,f]=xy(lq),want=midi(a,f),nm=NAMES[p.m%12];
+ if(p.m===want)return lwin();
+ if((p.m-want)%12===0){$('small').textContent=`${cap(SN[a])} string. Right note, wrong octave`;return}
+ lmiss(`Heard ${full(nm)}${Math.abs(p.cents)>28?' (check your tuning)':''}`)}
+
 // Screens
 const press=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v??b.dataset.m)==String(v)));
-function show(){stop();const m=S.mode;[...$('tabs').children].forEach(b=>b.dataset.m&&b.setAttribute('aria-pressed',b.dataset.m===m));
- $('keys').hidden=m==='tunes'||m==='all'||(m==='quiz'&&S.q==='find');$('kind').hidden=m!=='all'&&m!=='quiz';press('kind',m==='all'?S.all:S.kind);
+function show(){stop();micOff();const m=S.mode;[...$('tabs').children].forEach(b=>b.dataset.m&&b.setAttribute('aria-pressed',b.dataset.m===m));
+ $('keys').hidden=m==='tunes'||m==='all'||m==='learn'||(m==='quiz'&&S.q==='find');$('kind').hidden=m==='explore'||m==='tunes';$('kind').children[2].hidden=m==='learn';press('kind',m==='all'?S.all:m==='learn'?S.lk:S.kind);$('path').hidden=$('ln').hidden=m!=='learn';press('inp',S.inp);
  const kk=m==='quiz'?S.kind:'both';$('keys').children[0].hidden=kk==='acc';$('keys').children[1].hidden=kk==='nat';$('where').disabled=!!T[S.tune][2];$('qz').hidden=m!=='quiz';$('tn').hidden=m!=='tunes';$('bar').hidden=m==='explore'||m==='all';
  keyBtns().forEach(b=>b.className='');
  press('qtype',S.q);press('guide',S.guide);$('tune').value=S.tune;$('where').value=T[S.tune][2]?'first':S.where;
- draw();m==='explore'?explore():m==='all'?all():m==='quiz'?ask():load();save()}
+ draw();m==='explore'?explore():m==='all'?all():m==='learn'?learn():m==='quiz'?ask():load();save()}
 $('keys').innerHTML='<div>'+[...'ABCDEFG'].map(l=>`<button data-n="${l}">${l}</button>`).join('')+'</div><div class="acc">'+Object.keys(FLAT).map(l=>`<button data-n="${l}" aria-label="${full(l)}">${l} ${FLAT[l]}</button>`).join('')+'</div>';
-$('kind').onclick=e=>{const v=e.target.dataset.v;if(v){S[S.mode==='all'?'all':'kind']=v;show()}};
+$('kind').onclick=e=>{const v=e.target.dataset.v;if(v){S[S.mode==='all'?'all':S.mode==='learn'?'lk':'kind']=v;show()}};
 $('tune').innerHTML=T.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
 $('strs').innerHTML=SN.map((s,i)=>`<button data-s="${i}">${cap(s)}</button>`).join('');
 $('tabs').onclick=e=>{const m=e.target.dataset.m;if(m){S.mode=m;show()}};
 $('neck').onclick=e=>{const c=e.target.closest('.c');if(!c)return;const[s,f]=c.dataset.k.split('-').map(Number);
- if(S.mode==='quiz'&&busy)return;pluck(midi(s,f));
- if(S.mode==='explore')exTap(s,f);else if(S.mode==='all')allTap(s,f);else if(S.mode==='tunes')tTap(s,f);else if(S.q==='find')qFind(s,f);ring(s,f)};
+ if(S.mode==='quiz'&&busy)return;if(!mic)pluck(midi(s,f));
+ if(S.mode==='explore')exTap(s,f);else if(S.mode==='all')allTap(s,f);else if(S.mode==='learn')lTap(s,f);else if(S.mode==='tunes')tTap(s,f);else if(S.q==='find')qFind(s,f);ring(s,f)};
 $('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.mode==='quiz')return qName(b);letter=letter===b.dataset.n?null:b.dataset.n;explore()};
+$('path').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=+b.dataset.s;
+ if(!isOpen(s)){if(peek!==s){peek=s;$('small').textContent=`Learn the ${SN[s-1]} string first, or tap again to open it`;return}S.ld['open'+S.lk+s]=1}
+ peek=-1;S.ls[S.lk]=s;save();micOff();learn()};
+$('inp').onclick=e=>{const v=e.target.dataset.v;if(v){S.inp=v;press('inp',v);save();micOff();learn()}};
+$('lhear').onclick=demo;
+$('lgo').onclick=()=>{if(ph==='play'){if(!lb)lreveal();return}
+ if(ph==='done'){const s=LS();if(s<5){S.ls[S.lk]=s+1;save();return learn()}for(let i=0;i<6;i++){delete S.ld[S.lk+i];spots(i).forEach(k=>S.L[k]=1)}S.ls[S.lk]=0;save();return learn()}
+ begin()};
 $('qtype').onclick=e=>{const v=e.target.dataset.v;if(v){S.q=v;show()}};
 $('show').onclick=()=>{if(!busy){result(false);wipe();reveal()}};
 $('guide').onclick=e=>{const v=e.target.dataset.v;if(v){S.guide=v;press('guide',v);save();stop();miss=0;if(pos>=seq.length)pos=0;step()}};
@@ -246,13 +326,13 @@ $('themes').onclick=e=>{const b=e.target.closest('button');if(b){S.theme=b.datas
 $('cbg').oninput=$('cac').oninput=()=>{S.bg=$('cbg').value;S.ac=$('cac').value;S.theme='own';theme();setup();save()};
 $('lens').onclick=e=>{const v=e.target.dataset.v;if(v){S.len=v;bufs={};pluck(57);setup();save()}};
 $('over').onclick=e=>{const v=e.target.dataset.v;if(v){S.over=v==='true';setup();save()}};
-let sure=false;const unsure=()=>{sure=false;$('reset').textContent='Reset quiz progress'};
-$('gear').onclick=()=>{stop();setup();unsure();$('dlg').showModal()};
+let sure=false;const unsure=()=>{sure=false;$('reset').textContent='Reset all progress'};
+$('gear').onclick=()=>{stop();micOff();setup();unsure();$('dlg').showModal()};
 $('strs').onclick=e=>{const i=e.target.dataset.s;if(i==null)return;const n=+i,a=S.strs.includes(n)?S.strs.filter(x=>x!==n):[...S.strs,n].sort();if(a.length)S.strs=a;setup()};
 $('frs').onclick=e=>{if(e.target.dataset.v)S.frets=+e.target.dataset.v;setup()};$('hand').onclick=e=>{if(e.target.dataset.v)S.hand=e.target.dataset.v;setup()};
-$('reset').onclick=()=>{if(sure){S.p={};unsure();$('reset').textContent='Progress cleared'}else{sure=true;$('reset').textContent='Tap again to clear it'}};
+$('reset').onclick=()=>{if(sure){S.p={};S.L={};S.ld={};S.ls={nat:0,acc:0};unsure();$('reset').textContent='Progress cleared'}else{sure=true;$('reset').textContent='Tap again to clear it'}};
 $('done').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',show);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();pos=0;step()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(playing){stop();pos=0;step()}if(S.mode==='learn'){micOff();learn()}});
 show();
 // Offline copy
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('off').textContent='Saved for offline use on this device.').catch(()=>$('off').textContent='Offline copy not saved. Reopen while online.');
