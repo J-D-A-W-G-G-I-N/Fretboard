@@ -20,7 +20,7 @@ button,select{font:inherit;font-weight:700;color:inherit;border:0;border-radius:
 [hidden]{display:none!important}
 .row{display:flex;gap:6px}.row>*{flex:1}
 nav{display:flex;gap:4px;background:var(--guard);border-radius:16px;padding:4px}
-nav button{flex:1;background:none;color:var(--pearl)}
+nav button{flex:1 1 auto;background:none;color:var(--pearl);font-size:15px;padding:0 4px;white-space:nowrap}
 nav button[aria-pressed=true]{background:var(--pearl);color:var(--ink)}
 #say{min-height:64px;display:flex;flex-direction:column;justify-content:center;text-align:center}
 #big{font-size:26px;font-weight:800;line-height:1.15}
@@ -42,10 +42,11 @@ nav button[aria-pressed=true]{background:var(--pearl);color:var(--ink)}
 @keyframes ring{25%{transform:translateX(calc(-50% - 2px))}50%{transform:translateX(calc(-50% + 2px))}75%{transform:translateX(calc(-50% - 1px))}}
 .c b{position:relative;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pearl);color:var(--ink);box-shadow:0 2px 0 #0007;visibility:hidden}
 .c.on b{visibility:visible}
-.c.hit b{background:#ffd23f}.c.ok b{background:var(--ok);color:#fff}.c.no b{background:var(--no);color:#fff}
-.c.sharp b{font-size:11px;background:#8d8478;color:#fff}
-.c.pulse b{background:#ffd23f;animation:p 1s infinite alternate}@keyframes p{to{transform:scale(1.18)}}
-.keys{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.c.on.hit b{background:#ffd23f}.c.on.ok b{background:var(--ok);color:#fff}.c.on.no b{background:var(--no);color:#fff}
+.c.acc b{width:auto;min-width:46px;height:26px;border-radius:13px;padding:0 4px;font-size:13px;white-space:nowrap;background:#8fd0e6;color:var(--ink)}
+.c.on.pulse b{background:#ffd23f;animation:p 1s infinite alternate}@keyframes p{to{transform:scale(1.18)}}
+.keys{display:flex;flex-direction:column;gap:5px}.keys div{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.keys .acc{grid-template-columns:repeat(5,1fr)}
+.keys .acc button{font-size:16px;min-height:44px;background:#1f5468}
 .keys button{background:var(--guard);color:var(--pearl);font-size:20px;min-height:50px;padding:0}
 .keys button[aria-pressed=true]{background:#fff;color:var(--ink)}
 .keys button.no{background:var(--no);opacity:.6}.keys button.ok{background:var(--ok)}
@@ -66,15 +67,16 @@ dialog .plain{width:100%;margin-top:6px;background:none;color:var(--no)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <main id="app">
- <nav id="tabs"><button data-m="explore">Explore</button><button data-m="quiz">Quiz</button><button data-m="tunes">Tunes</button><button id="gear">Set up</button></nav>
+ <nav id="tabs"><button data-m="explore">Explore</button><button data-m="all">All notes</button><button data-m="quiz">Quiz</button><button data-m="tunes">Tunes</button><button id="gear">Set up</button></nav>
  <div id="say" aria-live="polite"><div id="big"></div><div id="small"></div></div>
  <div id="neckbox"><div id="heads"></div><div id="neck"></div></div>
  <div id="foot">
   <div id="bar"><i></i></div>
   <div id="keys" class="keys"></div>
+  <div class="seg" id="kind"><button data-v="nat">Naturals</button><button data-v="acc">Sharps and flats</button><button data-v="both">Both</button></div>
   <div id="qz" class="row"><div class="seg" id="qtype" style="flex:2"><button data-v="name">Name it</button><button data-v="find">Find it</button></div><button class="pill" id="show">Show me</button></div>
   <div id="tn">
-   <div class="row"><select id="tune" aria-label="Tune"></select><select id="where" aria-label="Where on the neck"><option value="first">Frets 0 to 3</option><option value="1">Along the A string</option><option value="4">Along the B string</option></select></div>
+   <div class="row"><select id="tune" aria-label="Tune"></select><select id="where" aria-label="Where on the neck"><option value="first">Near the nut</option><option value="1">Along the A string</option><option value="4">Along the B string</option></select></div>
    <div class="row" style="margin-top:6px"><div class="seg" id="guide" style="flex:2"><button data-v="light">Light up</button><button data-v="names">Names only</button></div><button class="pill" id="listen">Listen</button><button class="pill" id="again">Restart</button></div>
   </div>
  </div>
@@ -91,9 +93,11 @@ dialog .plain{width:100%;margin-top:6px;background:none;color:var(--no)}
 const $=i=>document.getElementById(i),L='CDEFGAB',OPEN=[40,45,50,55,59,64],SN=['low E','A','D','G','B','high E'];
 const NAMES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
 const midi=(s,f)=>OPEN[s]+f,name=(s,f)=>NAMES[midi(s,f)%12],nat=(s,f)=>name(s,f).length===1;
+const FLAT={'C♯':'D♭','D♯':'E♭','F♯':'G♭','G♯':'A♭','A♯':'B♭'};
+const full=n=>FLAT[n]?`${n} or ${FLAT[n]}`:n,fits=(s,f,k)=>k==='both'||(k==='nat')===nat(s,f);
 const cap=t=>t[0].toUpperCase()+t.slice(1);
 // Saved settings and progress
-const S={mode:'explore',strs:[0,1],frets:5,hand:'r',q:'name',guide:'light',where:'first',tune:0,p:{}};
+const S={mode:'explore',strs:[0,1],frets:5,hand:'r',q:'name',kind:'nat',all:'both',guide:'light',where:'first',tune:0,p:{}};
 try{Object.assign(S,JSON.parse(localStorage.getItem('fretboard-v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('fretboard-v1',JSON.stringify(S))}catch(e){}};
 
@@ -119,88 +123,96 @@ async function pluck(m){
 let cells={},range=5;
 const cell=(s,f)=>cells[s+'-'+f];
 function draw(){
- range=S.mode==='tunes'?(S.where==='first'?5:12):S.frets;
+ range=S.mode==='all'?12:S.mode==='tunes'?(S.where==='first'||T[S.tune][2]?5:12):S.frets;
  const ord=S.hand==='l'?[5,4,3,2,1,0]:[0,1,2,3,4,5];
  $('heads').innerHTML='<span></span>'+ord.map(s=>`<span>${cap(SN[s])}</span>`).join('');
  let h='';for(let f=0;f<=range;f++)h+=`<div class="fr ${f?'':'open'} ${[3,5,7,9].includes(f)?'in':f===12?'in two':''}"><i>${f}</i>${ord.map(s=>`<button class="c" data-k="${s}-${f}" style="--w:${5-s*.7}px" aria-label="${cap(SN[s])} string, fret ${f}"><b></b></button>`).join('')}</div>`;
  $('neck').innerHTML=h;cells={};document.querySelectorAll('.c').forEach(c=>cells[c.dataset.k]=c)}
-const mark=(s,f,cls,t)=>{const c=cell(s,f);if(!c)return;c.className='c on '+cls;c.firstChild.textContent=t};
+const mark=(s,f,cls,t)=>{const c=cell(s,f);if(!c)return;c.className='c on '+cls+(FLAT[t]?' acc':'');c.firstChild.textContent=FLAT[t]?t+' '+FLAT[t]:t};
 const wipe=()=>Object.values(cells).forEach(c=>{c.className='c';c.firstChild.textContent=''});
 const ring=(s,f)=>{const c=cell(s,f);if(!c)return;c.classList.remove('ring');void c.offsetWidth;c.classList.add('ring')};
 const say=(a,b='')=>{$('big').textContent=a;$('small').textContent=b};
 let timer;const later=(fn,ms)=>{clearTimeout(timer);timer=setTimeout(fn,ms)};
 
 // Explore
-let letter=null;
+let letter=null;const keyBtns=()=>[...document.querySelectorAll('#keys button')];
 function explore(){wipe();if(letter)for(const k in cells){const[s,f]=k.split('-').map(Number);if(name(s,f)===letter)mark(s,f,'',letter)}
- [...$('keys').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===letter));
- letter?say('Every '+letter,'Tap them to hear each one'):say('Tap any fret','Or tap a letter to see everywhere it lives')}
+ keyBtns().forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===letter));
+ letter?say('Every '+full(letter),'Tap them to hear each one'):say('Tap any fret','Or tap a letter to see everywhere it lives')}
 function exTap(s,f){explore();const n=name(s,f);
  if(nat(s,f)){mark(s,f,'hit',n);say(n,`${cap(SN[s])} string, ${f?'fret '+f:'open'}`)}
- else{mark(s,f,'sharp',n);say(`Between ${name(s,f-1)} and ${name(s,f+1)}`,'Not a natural note, so skip it for now')}}
+ else{mark(s,f,'hit',n);say(full(n),`One fret up from ${name(s,f-1)}, one fret down from ${name(s,f+1)}`)}}
+// All notes at once
+function all(){wipe();for(const k in cells){const[s,f]=k.split('-').map(Number);if(fits(s,f,S.all))mark(s,f,'',name(s,f))}
+ say(S.all==='nat'?'All the natural notes':S.all==='acc'?'All the sharps and flats':'Every note on the neck','Fret 12 repeats the open strings')}
+function allTap(s,f){all();const n=name(s,f);mark(s,f,'hit',n);say(full(n),nat(s,f)?`${cap(SN[s])} string, ${f?'fret '+f:'open'}`:`One fret up from ${name(s,f-1)}, one fret down from ${name(s,f+1)}`)}
 
 // Quiz
-let q=null,last='',tries=0,busy=false;
-const pool=()=>{const a=[];for(const s of S.strs)for(let f=0;f<=S.frets;f++)if(nat(s,f))a.push(s+'-'+f);return a};
+let q=null,qn='',last='',tries=0,busy=false;
+const pool=()=>{const a=[];for(const s of S.strs)for(let f=0;f<=S.frets;f++)if(fits(s,f,S.kind))a.push(s+'-'+f);return a};
 const rec=k=>S.p[k]||(S.p[k]={w:2,r:0});
 function progress(){const a=pool(),n=a.filter(k=>S.p[k]&&S.p[k].r>=3).length;$('bar').firstChild.style.width=100*n/a.length+'%';return`${n} of ${a.length} spots learned`}
 function ask(){clearTimeout(timer);busy=false;tries=0;wipe();
  const a=pool().filter(k=>k!==last),t=a.reduce((x,k)=>x+rec(k).w,0);let r=Math.random()*t;q=a.find(k=>(r-=rec(k).w)<0)||a[0];last=q;
- [...$('keys').children].forEach(b=>{b.className='';b.removeAttribute('aria-pressed')});
- const[s,f]=q.split('-').map(Number);
+ keyBtns().forEach(b=>{b.className='';b.removeAttribute('aria-pressed')});
+ const[s,f]=q.split('-').map(Number);qn=name(s,f);if(FLAT[qn]&&Math.random()<.5)qn=FLAT[qn];
  if(S.q==='name'){mark(s,f,'hit','?');cell(s,f).scrollIntoView({block:'nearest'});say('What note is this?',progress())}
- else say(`Find ${name(s,f)} on the ${SN[s]} string`,progress())}
+ else say(`Find ${qn} on the ${SN[s]} string`,progress())}
 function result(ok){const p=rec(q);if(!tries){if(ok){p.r++;p.w=Math.max(.5,p.w*.6)}else{p.r=0;p.w=Math.min(10,p.w*2+1)}}
  if(!ok)tries++;save()}
-function win(s,f){const first=!tries;result(true);busy=true;mark(s,f,'ok',name(s,f));say(first?`Yes, ${name(s,f)}`:`That's it, ${name(s,f)}`,progress());later(ask,1000)}
-function reveal(){const[s,f]=q.split('-').map(Number);mark(s,f,'pulse',name(s,f));cell(s,f).scrollIntoView({block:'nearest'});pluck(midi(s,f));say(`${name(s,f)} is ${f?'fret '+f:'open'} on the ${SN[s]} string`,S.q==='name'?'Tap its letter to carry on':'Tap it to carry on')}
+function win(s,f){const first=!tries;result(true);busy=true;mark(s,f,'ok',name(s,f));say(first?`Yes, ${full(name(s,f))}`:`That's it, ${full(name(s,f))}`,progress());later(ask,1000)}
+function reveal(){const[s,f]=q.split('-').map(Number);mark(s,f,'pulse',name(s,f));cell(s,f).scrollIntoView({block:'nearest'});pluck(midi(s,f));say(`${full(name(s,f))} is ${f?'fret '+f:'open'} on the ${SN[s]} string`,S.q==='name'?'Tap its name below to carry on':'Tap it to carry on')}
 function qName(b){if(busy)return;const[s,f]=q.split('-').map(Number);
- if(b.textContent===name(s,f)){pluck(midi(s,f));b.className='ok';win(s,f)}
- else{result(false);b.className='no';tries>1?reveal():say(`Not ${b.textContent}`,'Have another go')}}
+ if(b.dataset.n===name(s,f)){pluck(midi(s,f));b.className='ok';win(s,f)}
+ else{result(false);b.className='no';tries>1?reveal():say(`Not ${full(b.dataset.n)}`,'Have another go')}}
 function qFind(s,f){if(busy)return;const[a,b]=q.split('-').map(Number),want=name(a,b);
  if(s===a&&name(s,f)===want){q=s+'-'+f;return win(s,f)}
  result(false);wipe();mark(s,f,'no',name(s,f));
  if(tries>1)return reveal();
- say(s!==a?`Look on the ${SN[a]} string`:`That one is ${name(s,f)}`,`Find ${want} on the ${SN[a]} string`)}
+ say(s!==a?`Look on the ${SN[a]} string`:`That one is ${full(name(s,f))}`,`Find ${qn} on the ${SN[a]} string`)}
 
 // Tunes (all public domain), letter then beats
 const T=[['Ode to Joy','E1 E1 F1 G1 G1 F1 E1 D1 C1 C1 D1 E1 E1.5 D.5 D2 E1 E1 F1 G1 G1 F1 E1 D1 C1 C1 D1 E1 D1.5 C.5 C2'],
 ['Mary Had a Little Lamb','E1 D1 C1 D1 E1 E1 E2 D1 D1 D2 E1 G1 G2 E1 D1 C1 D1 E1 E1 E1 E1 D1 D1 E1 D1 C4'],
 ['Twinkle Twinkle','C1 C1 G1 G1 A1 A1 G2 F1 F1 E1 E1 D1 D1 C2 G1 G1 F1 F1 E1 E1 D2 G1 G1 F1 F1 E1 E1 D2 C1 C1 G1 G1 A1 A1 G2 F1 F1 E1 E1 D1 D1 C2'],
 ['When the Saints','C1 E1 F1 G5 C1 E1 F1 G5 C1 E1 F1 G2 E2 C2 E2 D5 E1 E1 D1 C3 C1 E2 G1 G1 G1 F5 E1 F1 G2 E2 C2 D2 C4'],
-['Jingle Bells','E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4']];
+['Jingle Bells','E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 G1 G1 F1 D1 C4'],
+['Für Elise','E.5 D♯.5 E.5 D♯.5 E.5 B.5 D.5 C.5 A1.5 c.5 e.5 A.5 B1.5 e.5 G♯.5 B.5 C1.5 e.5 E.5 D♯.5 E.5 D♯.5 E.5 B.5 D.5 C.5 A1.5 c.5 e.5 A.5 B1.5 e.5 C.5 B.5 A2',
+ {E:[5,0],'D♯':[4,4],D:[4,3],C:[4,1],B:[4,0],A:[3,2],'G♯':[3,1],e:[2,2],c:[1,3]}]];
 const WH={first:{C:[1,3],D:[2,0],E:[2,2],F:[2,3],G:[3,0],A:[3,2]},1:{C:[1,3],D:[1,5],E:[1,7],F:[1,8],G:[1,10],A:[1,12]},4:{C:[4,1],D:[4,3],E:[4,5],F:[4,6],G:[4,8],A:[4,10]}};
 let seq=[],pos=0,playing=false,miss=0;
-function load(){stop();seq=T[S.tune][1].split(' ').map(x=>({n:x[0],b:+x.slice(1),at:WH[S.where][x[0]]}));pos=0;miss=0;step()}
+function load(){stop();seq=T[S.tune][1].split(' ').map(x=>{const[,k,b]=x.match(/^(\D♯?)(.+)$/),at=(T[S.tune][2]||WH[S.where])[k];return{n:name(...at),b:+b,at}});pos=0;miss=0;step()}
 function stop(){playing=false;clearTimeout(timer);$('listen').textContent='Listen'}
 function step(){wipe();$('bar').firstChild.style.width=100*pos/seq.length+'%';
  if(pos>=seq.length){say('You played it','Tap Listen to hear it in time, or Restart');return}
  const{n,at:[s,f]}=seq[pos],next=seq.slice(pos+1,pos+6).map(x=>x.n).join(' ');
  if(S.guide==='light'||miss>1){mark(s,f,'pulse',n);cell(s,f).scrollIntoView({block:'nearest'})}
- say(`${n} on the ${SN[s]} string`,next?'Next: '+next:'Last note')}
+ say(`${full(n)} on the ${SN[s]} string`,next?'Next: '+next:'Last note')}
 function tTap(s,f){if(playing)stop(),pos=0,step();if(pos>=seq.length)return;
  const{n,at:[a,b]}=seq[pos];
  if(s===a&&f===b){pos++;miss=0;step();if(pos<seq.length){const x=seq[pos].at;if(x[0]!==s||x[1]!==f)mark(s,f,'ok',n)}return}
- miss++;step();if(s!==a||f!==b)mark(s,f,'no',name(s,f));$('small').textContent=name(s,f)===n?`That is a ${n} too, but not this one`:`That one is ${name(s,f)}`}
+ miss++;step();if(s!==a||f!==b)mark(s,f,'no',name(s,f));$('small').textContent=name(s,f)===n?`That is a ${n} too, but not this one`:`That one is ${full(name(s,f))}`}
 function listen(){if(playing){stop();pos=0;return step()}playing=true;pos=0;$('listen').textContent='Stop';
  const go=()=>{if(!playing)return;wipe();if(pos>=seq.length){stop();pos=0;return later(step,300)}
-  const{n,b,at:[s,f]}=seq[pos++];mark(s,f,'hit',n);cell(s,f).scrollIntoView({block:'nearest'});ring(s,f);pluck(midi(s,f));say(n,T[S.tune][0]);$('bar').firstChild.style.width=100*pos/seq.length+'%';timer=setTimeout(go,b*480)};go()}
+  const{n,b,at:[s,f]}=seq[pos++];mark(s,f,'hit',n);cell(s,f).scrollIntoView({block:'nearest'});ring(s,f);pluck(midi(s,f));say(full(n),T[S.tune][0]);$('bar').firstChild.style.width=100*pos/seq.length+'%';timer=setTimeout(go,b*480)};go()}
 
 // Screens
 const press=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.v??b.dataset.m)==String(v)));
 function show(){stop();const m=S.mode;[...$('tabs').children].forEach(b=>b.dataset.m&&b.setAttribute('aria-pressed',b.dataset.m===m));
- $('keys').hidden=m==='tunes'||(m==='quiz'&&S.q==='find');$('qz').hidden=m!=='quiz';$('tn').hidden=m!=='tunes';$('bar').hidden=m==='explore';
- [...$('keys').children].forEach(b=>b.className='');
- press('qtype',S.q);press('guide',S.guide);$('tune').value=S.tune;$('where').value=S.where;
- draw();m==='explore'?explore():m==='quiz'?ask():load();save()}
-$('keys').innerHTML=[...'ABCDEFG'].map(l=>`<button>${l}</button>`).join('');
+ $('keys').hidden=m==='tunes'||m==='all'||(m==='quiz'&&S.q==='find');$('kind').hidden=m!=='all'&&m!=='quiz';press('kind',m==='all'?S.all:S.kind);
+ const kk=m==='quiz'?S.kind:'both';$('keys').children[0].hidden=kk==='acc';$('keys').children[1].hidden=kk==='nat';$('where').disabled=!!T[S.tune][2];$('qz').hidden=m!=='quiz';$('tn').hidden=m!=='tunes';$('bar').hidden=m==='explore'||m==='all';
+ keyBtns().forEach(b=>b.className='');
+ press('qtype',S.q);press('guide',S.guide);$('tune').value=S.tune;$('where').value=T[S.tune][2]?'first':S.where;
+ draw();m==='explore'?explore():m==='all'?all():m==='quiz'?ask():load();save()}
+$('keys').innerHTML='<div>'+[...'ABCDEFG'].map(l=>`<button data-n="${l}">${l}</button>`).join('')+'</div><div class="acc">'+Object.keys(FLAT).map(l=>`<button data-n="${l}" aria-label="${full(l)}">${l} ${FLAT[l]}</button>`).join('')+'</div>';
+$('kind').onclick=e=>{const v=e.target.dataset.v;if(v){S[S.mode==='all'?'all':'kind']=v;show()}};
 $('tune').innerHTML=T.map((t,i)=>`<option value="${i}">${t[0]}</option>`).join('');
 $('strs').innerHTML=SN.map((s,i)=>`<button data-s="${i}">${cap(s)}</button>`).join('');
 $('tabs').onclick=e=>{const m=e.target.dataset.m;if(m){S.mode=m;show()}};
 $('neck').onclick=e=>{const c=e.target.closest('.c');if(!c)return;const[s,f]=c.dataset.k.split('-').map(Number);
  if(S.mode==='quiz'&&busy)return;pluck(midi(s,f));
- if(S.mode==='explore')exTap(s,f);else if(S.mode==='tunes')tTap(s,f);else if(S.q==='find')qFind(s,f);ring(s,f)};
-$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.mode==='quiz')return qName(b);letter=letter===b.textContent?null:b.textContent;explore()};
+ if(S.mode==='explore')exTap(s,f);else if(S.mode==='all')allTap(s,f);else if(S.mode==='tunes')tTap(s,f);else if(S.q==='find')qFind(s,f);ring(s,f)};
+$('keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(S.mode==='quiz')return qName(b);letter=letter===b.dataset.n?null:b.dataset.n;explore()};
 $('qtype').onclick=e=>{const v=e.target.dataset.v;if(v){S.q=v;show()}};
 $('show').onclick=()=>{if(!busy){result(false);wipe();reveal()}};
 $('guide').onclick=e=>{const v=e.target.dataset.v;if(v){S.guide=v;press('guide',v);save();stop();miss=0;if(pos>=seq.length)pos=0;step()}};
